@@ -1,0 +1,26 @@
+name: kontur-portal
+
+services:
+  portal:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: kontur-portal:local
+    restart: unless-stopped
+    init: true
+    environment:
+      PORTAL_PORT: "${PORTAL_PORT:-8775}"
+    ports:
+      - "127.0.0.1:${PORTAL_PORT:-8775}:8080"
+    volumes:
+      - ./runtime:/app/runtime
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import os,urllib.request; p=os.environ['PORTAL_PORT']; r=urllib.request.Request('http://127.0.0.1:8080/api/health', headers={'Host':'127.0.0.1:'+p}); urllib.request.urlopen(r, timeout=3).read()"
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
