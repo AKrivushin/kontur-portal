@@ -1,0 +1,22 @@
+{$PORTAL_DOMAIN} {
+	encode zstd gzip
+
+	@bad_origin {
+		method POST
+		not header Origin https://{$PORTAL_DOMAIN}
+	}
+
+	route {
+		respond @bad_origin 403
+
+		reverse_proxy portal:8080 {
+			header_up Host 127.0.0.1:8775
+			header_up Origin http://127.0.0.1:8775
+		}
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+}
