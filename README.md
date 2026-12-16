@@ -67,7 +67,7 @@ docker compose logs -f portal   # журнал
 docker compose down             # остановка, данные в runtime/ сохраняются
 ```
 
-В репозитории уже собранный локальный образ называется `kontur-portal:local`.
+Docker Compose использует локальный образ `kontur-portal:local`, собранный из `Dockerfile`. Флаг `--build` нужен при первом запуске или после изменения исходников.
 
 ## Проверки
 
@@ -89,7 +89,7 @@ docker run --rm --entrypoint python kontur-portal:local check_access.py
 
 ```powershell
 docker inspect --format "{{.State.Health.Status}}" kontur-portal-portal-1
-curl http://127.0.0.1:8775/api/health
+curl.exe http://127.0.0.1:8775/api/health
 ```
 
 Ответ API: `{"ok": true, "mode": "local-training"}`.
@@ -126,3 +126,4 @@ curl http://127.0.0.1:8775/api/health
 - Пароль и служебные данные не должны попадать в исходники, чаты и логи.
 - SMTP-отправка требует отдельной настройки; без неё используйте локальный ящик `runtime/mail`.
 - Для работы Docker-версии после свежего клонирования сначала нужна инициализированная база: см. шаг 1.
+- Docker-образ в реестр не публикуется: в репозитории лежат `Dockerfile` и `docker-compose.yml`, образ собирается локально.
